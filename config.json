@@ -1,0 +1,100 @@
+{
+  "_comment": "PCKeeper config. Edit freely; the monitor re-reads this file every 10 minutes.",
+
+  "interval_seconds": 60,
+  "toast_enabled": true,
+  "alert_cooldown_minutes": 30,
+  "auto_open_dashboard_on_critical": true,
+
+  "optimizer": {
+    "_note": "Recommendations are re-checked hourly and shown in the dashboard with Apply/Undo. Items matching auto_apply are applied ONCE automatically (safe + reversible); pressing Undo means they are never re-applied.",
+    "auto_apply": ["edge_sleeping_tabs", "edge_startup_boost_off", "edge_background_off", "startup_run|VoicemodV3", "startup_run|MicrosoftEdgeAutoLaunch_*", "power_aspm_off", "power_never_sleep"]
+  },
+
+  "runner": {
+    "root": "C:\\path\\to\\producthouserunner",
+    "_note": "Protected processes are read from <root>\\config\\schedule.json (every program's repo/cwd/python + comfy + ollama) PLUS extra_protect below. Nothing in that tree is ever killed, trimmed or deprioritised.",
+    "status_stale_minutes": 25,
+    "extra_protect": ["producthouserunner", "ComfyUI", "Ollama", "llama-server", "ollama.exe"]
+  },
+
+  "comfy_free": {
+    "_note": "PCKeeper NEVER frees ComfyUI itself. When RAM is low and a server's queue has been EMPTY for idle_minutes while holding more than min_private_gb, PCKeeper puts a 'free_comfy' REQUEST in bridge\\to_runner\\. producthouserunner (lib\\PCKeeperInbox.ps1, every tick) decides, acts or declines, and answers in bridge\\from_runner\\.",
+    "enabled": true,
+    "idle_minutes": 10,
+    "min_private_gb": 6,
+    "free_when_available_below_percent": 20,
+    "cooldown_minutes": 30
+  },
+
+  "protect_priority": "Normal",
+  "_protect_priority_note": "Task Scheduler starts the runner (and so every pipeline/ComfyUI it launches) at BelowNormal. PCKeeper lifts runner processes that are BELOW this level up to it. Normal = undo that penalty only.",
+
+  "never_kill": [
+    "System", "Idle", "Registry", "smss", "csrss", "wininit", "winlogon", "services", "lsass", "lsaiso",
+    "svchost", "dwm", "explorer", "fontdrvhost", "Memory Compression", "MsMpEng", "NisSrv", "SecurityHealthService",
+    "ShellExperienceHost", "StartMenuExperienceHost", "SearchHost", "TextInputHost", "ApplicationFrameHost",
+    "SystemSettings", "LockApp", "sihost", "taskhostw", "ctfmon", "conhost", "audiodg", "spoolsv",
+    "nvcontainer", "NVDisplay.Container", "claude", "powershell", "pwsh", "WindowsTerminal", "OpenConsole"
+  ],
+
+  "hung": {
+    "auto_kill": true,
+    "cycles_before_kill": 3,
+    "_note": "A window must be 'Not Responding' for this many consecutive checks (3 x 60 s = 3 min) before it is killed. Protected/never_kill apps are only alerted."
+  },
+
+  "cpu": {
+    "high_total_percent": 85,
+    "hog_percent_of_machine": 15,
+    "auto_deprioritize": true
+  },
+
+  "memory": {
+    "warn_available_percent": 12,
+    "trim_available_percent": 8,
+    "critical_available_percent": 4,
+    "commit_warn_percent": 88,
+    "background_hog_mb": 2048,
+    "kill_on_ram_critical": [],
+    "_kill_note": "Process names (no .exe) that may be force-closed when RAM is critical, e.g. [\"Teams\", \"OneDrive\"]. Empty = alert only."
+  },
+
+  "browser": {
+    "names": ["msedge", "chrome", "firefox", "brave", "opera", "vivaldi"],
+    "warn_gb": 4,
+    "critical_gb": 8
+  },
+
+  "network": {
+    "high_mbytes_per_sec": 15,
+    "process_io_high_mbytes_per_sec": 40
+  },
+
+  "disk": {
+    "low_percent": 10,
+    "low_gb": 15,
+    "cleanup_daily_hour": 5,
+    "cleanup_min_age_hours": 24,
+    "cleanup_exclude": ["\\claude\\", "PCKeeper", "producthouserunner", "ComfyUI"]
+  },
+
+  "watch": {
+    "_note": "Process watch: every process with its publisher, parent, internet connections and camera/mic use. Remembers every program ever seen (logs\\known_programs.json) and every auto-start entry (logs\\autostart_baseline.json). trusted_parents = programs whose child scripts are never flagged as hidden scripts (your dev tools).",
+    "enabled": true,
+    "trusted_parents": ["claude", "Code", "Cursor", "pycharm64", "devenv"],
+    "alert_new_unsigned": true,
+    "alert_unsigned_internet": true,
+    "alert_camera_mic": true,
+    "alert_new_autostart": true,
+    "alert_remote_settings": true
+  },
+
+  "security": {
+    "sensitive_ports": [22, 23, 135, 139, 445, 3389, 5900, 5901, 5938, 5985, 5986, 7070, 8291],
+    "remote_tools": ["AnyDesk", "TeamViewer", "TeamViewer_Service", "rustdesk", "ScreenConnect.ClientService", "ConnectWiseControl.Client",
+                      "vncserver", "winvnc", "tvnserver", "Splashtop", "SRService", "LogMeIn", "parsec", "chrome_remote_desktop_host",
+                      "remoting_host", "ngrok", "frpc", "cloudflared", "AteraAgent", "Supremo", "UltraViewer_Service"],
+    "failed_logons_critical": 5
+  }
+}

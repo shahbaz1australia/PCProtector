@@ -1,0 +1,8 @@
+# Local data, never publish
+logs/
+bridge/
+seal.json
+*.cer
+*.pfx
+*.pem
+*.key
